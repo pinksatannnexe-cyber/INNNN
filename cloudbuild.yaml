@@ -30,9 +30,9 @@ steps:
 
 substitutions:
   _REGION: europe-west1          # ← changez si besoin
-  _REPO_NAME: mon-site-repo      # ← nom de votre dépôt Artifact Registry
-  _SERVICE_NAME: mon-site        # ← nom du service Cloud Run
-  _DB_INSTANCE: mon-instance-sql # ← nom de l'instance Cloud SQL
+  _REPO_NAME: innn-repo     # ← nom de votre dépôt Artifact Registry
+  _SERVICE_NAME:  innnn-site        # ← nom du service Cloud Run
+  _DB_INSTANCE: innnnstance-sql # ← nom de l'instance Cloud SQL
   _DB_NAME: test_db
   _DB_USER: app_user
 
