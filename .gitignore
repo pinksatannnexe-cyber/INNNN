@@ -1,0 +1,4 @@
+# Ne jamais envoyer ces fichiers sur GitHub
+.env
+*.log
+.DS_Store

@@ -1,0 +1,40 @@
+steps:
+  # Étape 1 : Build de l'image Docker
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+      - '.'
+
+  # Étape 2 : Push de l'image dans Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+
+  # Étape 3 : Déploiement sur Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - '$_SERVICE_NAME'
+      - '--image=$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
+      - '--region=$_REGION'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--add-cloudsql-instances=$PROJECT_ID:$_REGION:$_DB_INSTANCE'
+      - '--set-env-vars=DB_HOST=/cloudsql/$PROJECT_ID:$_REGION:$_DB_INSTANCE,DB_NAME=$_DB_NAME,DB_USER=$_DB_USER'
+      - '--set-secrets=DB_PASSWORD=db-password:latest'
+
+substitutions:
+  _REGION: europe-west1          # ← changez si besoin
+  _REPO_NAME: mon-site-repo      # ← nom de votre dépôt Artifact Registry
+  _SERVICE_NAME: mon-site        # ← nom du service Cloud Run
+  _DB_INSTANCE: mon-instance-sql # ← nom de l'instance Cloud SQL
+  _DB_NAME: test_db
+  _DB_USER: app_user
+
+images:
+  - '$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA'
